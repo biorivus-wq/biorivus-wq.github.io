@@ -98,3 +98,22 @@ window.addEventListener('storage', event => {
   window.addEventListener('resize',update,{passive:true});
   update();
 })();
+
+(function initCookieNotice() {
+  const notice = document.getElementById('cookie-notice');
+  const storageKey = 'biorivus-cookie-notice-v1';
+  try {
+    if (localStorage.getItem(storageKey) === 'dismissed') return;
+  } catch { /* Storage can be disabled in the browser. */ }
+  notice.hidden = false;
+
+  document.getElementById('cookie-dismiss').addEventListener('click', () => {
+    notice.hidden = true;
+    try {
+      localStorage.setItem(storageKey, 'dismissed');
+    } catch { /* Keep the notice closed for this page view. */ }
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey && event.newValue === 'dismissed') notice.hidden = true;
+  });
+})();
